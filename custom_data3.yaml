@@ -1,4 +1,4 @@
-path: ./UAV_Drone_Action_Blurred # dataset root dir
+path: ./UAV_Drone_Action_Blurred_9_September # dataset root dir
 train: train/images
 val: val/images
 test: test/images
