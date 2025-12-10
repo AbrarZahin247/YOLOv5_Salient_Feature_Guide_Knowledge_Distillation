@@ -2,29 +2,121 @@
 
 ## Introduction
 
-This repository contains the implementation of a novel approach for enhancing the performance of YOLOv5 models through Salient Feature Guided Knowledge Distillation (SFGKD). We introduce a lightweight variant of the YOLOv5n model, named YOLOv5n-attention-light, which incorporates attention mechanisms to improve detection accuracy while maintaining efficiency.
+This repository implements a novel approach to enhance lightweight YOLO models using **Salient Feature Guided Knowledge Distillation (SFGKD)**. We propose:
+
+- **YOLOv5n-attention-light**: A compact YOLOv5n variant with integrated attention modules
+- **SFGKD training strategy**: Distills key feature knowledge from a strong teacher model to a lightweight student
+
+This achieves a high balance between **speed**, **accuracy**, and **model size**.
+
+---
 
 ## Features
 
-- **Salient Feature Guided Knowledge Distillation (SFGKD):** A technique to transfer knowledge from a larger, more accurate teacher model to a smaller, lightweight student model.
-- **YOLOv5n-attention-light:** A new lightweight YOLOv5n model variant with integrated attention mechanisms to enhance feature extraction.
-- **Efficient and Accurate:** Achieves a balance between model size, inference speed, and detection accuracy.
+- 🚀 Salient Feature Guided Knowledge Distillation (SFGKD)
+- 🧠 YOLOv5n-attention-light — attention-enabled lightweight student
+- ✂️ Optional Conv2D pruning support for further compression
+- 🎯 Maintain accuracy while reducing model complexity
+- ⚡ Deployment-ready lightweight detector
 
-## Model Architecture
-
-The YOLOv5n-attention-light model builds upon the YOLOv5n architecture with additional attention layers to focus on important features within the input images. The SFGKD method further refines the model by distilling critical knowledge from a pre-trained, larger teacher model.
+---
 
 ## Installation
 
-To get started, clone this repository and install the required dependencies:
-
 ```bash
-git clone https://github.com/AbrarZahin247/YOLOv5_Salient_Map_Guided_Knowledge_Distillation.git && cd YOLOv5_Salient_Map_Guided_Knowledge_Distillation && git checkout light-attention
+git clone https://github.com/AbrarZahin247/YOLOv5_Salient_Map_Guided_Knowledge_Distillation.git
+cd YOLOv5_Salient_Map_Guided_Knowledge_Distillation
 pip install -r requirements.txt
 ```
 
+---
+
+## 📌 How to Train
+
+### 🟢 1️⃣ Standard YOLOv5 Training
+
+```bash
+python train.py --img 640 --batch 16 --epochs 100 \
+--data data/custom.yaml \
+--weights yolov5n.pt \
+--project runs/train --name baseline
+```
+
+Resume training:
+
+```bash
+python train.py --resume runs/train/baseline/weights/last.pt
+```
+
+---
+
+### 🔵 2️⃣ Training with SFGKD (Student + Teacher Distillation)
+
+Use: **train_sfkd.py**  
+*(Previously `train_dynamic.py`)*
+
+```bash
+python train_sfkd.py --img 640 --batch 16 --epochs 100 \
+--data data/custom.yaml \
+--weights yolov5n-attention-light.pt \
+--teacher-weight yolov5s.pt \
+--prune-perc 0.0 \
+--project runs/distill --name sfkd_training
+```
+
+#### Additional Important Flags
+
+| Argument | Description | Example |
+|---------|-------------|--------|
+| `--teacher-weight` | Path to teacher model checkpoint | yolov5l.pt |
+| `--prune-perc` | % of convolution weights pruned | 0.4 |
+| `--prune-epoch` | Epoch to prune | 50 |
+| `--img` | Image size | 640 |
+| `--batch` | Batch size | 16 |
+
+Example **with pruning enabled**:
+
+```bash
+python train_sfkd.py --img 640 --batch 16 --epochs 120 \
+--data data/custom.yaml \
+--weights yolov5n-attention-light.pt \
+--teacher-weight yolov5l.pt \
+--prune-perc 0.5 --prune-epoch 50 \
+--project runs/distill --name sfkd_pruned
+```
+
+---
+
+## 🧪 Inference
+
+```bash
+python detect.py --weights runs/distill/sfkd_training/weights/best.pt \
+--source path/to/images --img 640
+```
+
+---
+
 ## Results
-The YOLOv5n-attention-light model, trained with SFGKD, demonstrates improved detection accuracy on various benchmark datasets while maintaining a compact size and fast inference speed.
+
+The SFGKD-optimized YOLOv5n-attention-light:
+
+- Shows improved detection accuracy
+- Remains lightweight for edge deployment
+- Outperforms standard YOLOv5n under same constraints
+
+*(Add benchmark charts/tables here)*
+
+---
 
 ## Contributing
-We welcome contributions to this project. Please feel free to submit issues, feature requests, or pull requests.
+
+We welcome improvements!  
+Submit issues or PRs for ideas, fixes, or enhancements.
+
+---
+
+## License
+
+This project follows the AGPL-3.0 license used by YOLOv5.
+
+---
